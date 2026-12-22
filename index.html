@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>704 跳躍大冒險</title>
+<style>
+:root{--ink:#18304b;--blue:#2878d0}
+*{box-sizing:border-box}
+body{margin:0;padding:12px;background:linear-gradient(#d9f7ff,#f5fbff);font-family:system-ui,"Noto Sans TC",sans-serif;color:var(--ink);display:flex;justify-content:center}
+main{width:min(960px,100%);background:#fff;border:4px solid var(--ink);border-radius:20px;padding:12px;box-shadow:0 7px 0 var(--ink)}
+header{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+h1{font-size:clamp(20px,4vw,28px);margin:0}.stats{display:flex;gap:12px;flex-wrap:wrap;font-weight:800}
+canvas{width:100%;height:auto;display:block;border:3px solid var(--ink);border-radius:12px;background:#8fe3ff;touch-action:none}
+.help{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 2px;font-size:14px}
+.effect-status{display:inline-flex;gap:6px;flex-wrap:wrap}.effect-pill{padding:3px 8px;border-radius:999px;font-size:12px;color:#fff;font-weight:900}.effect-fruit{background:#e67e22}.effect-guard{background:#2878d0}
+button{border:0;border-radius:12px;background:var(--blue);color:white;font-weight:800;font-size:16px;padding:11px 16px;box-shadow:0 4px 0 #174a86;cursor:pointer}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #174a86}
+.game-wrap{position:relative;width:100%}.mobile{display:none;justify-content:space-between;align-items:center;gap:14px;margin-top:10px}
+.stick{width:125px;height:125px;border-radius:50%;background:#294766;border:4px solid #142c45;position:relative;touch-action:none}
+.knob{position:absolute;width:58px;height:58px;left:29px;top:29px;border-radius:50%;background:#d9e7f5;border:4px solid #536d89;pointer-events:none}
+.actions{display:flex;flex-direction:column;gap:8px;align-items:center}.actions div{display:flex;gap:8px}
+.mobile button{border-radius:50%;width:72px;height:72px;padding:4px;font-size:15px}
+.overlay{position:fixed;inset:0;background:#10243bdc;display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+.panel{width:min(520px,100%);background:white;border:4px solid var(--ink);border-radius:20px;padding:22px;text-align:center;box-shadow:0 8px 0 #0b1b2c}
+.panel h2{margin:0 0 10px;font-size:28px}.panel p{line-height:1.6}.choices{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}.choices button{min-width:145px}
+#shop{display:none;position:fixed;inset:0;background:#10243bdc;z-index:8;align-items:center;justify-content:center;padding:16px}
+.shop-panel{background:white;border:4px solid var(--ink);border-radius:18px;padding:20px;width:min(460px,100%);text-align:center}
+.shop-items{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.shop-items button{min-width:145px}
+.tutorial-hint{display:none;margin:10px 0 2px;padding:10px 14px;border:3px solid #f0b429;border-radius:12px;background:#fff8d6;color:#5b4210;font-weight:800;line-height:1.45;box-shadow:0 3px 0 #d19a1e}.tutorial-hint b{color:#9b5c00}
+.chest-hint{display:none;margin:8px 0 0;padding:8px 12px;border:2px solid #b87916;border-radius:10px;background:#fff1bb;color:#68450b;font-weight:800;text-align:center}
+.jumpscare{display:none;position:fixed;inset:0;z-index:30;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(circle at 50% 44%,#ff3d3d 0,#8f111b 18%,#26070b 58%,#050205 100%);color:#fff;text-align:center;animation:jumpscareFlash .12s steps(2) 2,jumpscarePulse .07s infinite alternate}.jumpscare::before{content:'';position:absolute;inset:-20%;background:repeating-linear-gradient(0deg,rgba(255,255,255,.08) 0 2px,transparent 2px 8px);mix-blend-mode:screen;opacity:.55;transform:rotate(-2deg);pointer-events:none}.jumpscare-face{position:relative;font-size:clamp(120px,32vw,300px);line-height:1;text-shadow:0 0 10px #fff,0 0 24px #ffb3b3,0 0 55px #ff0000;animation:jumpscareFace .1s infinite alternate}.jumpscare-text{position:relative;font-size:clamp(24px,6vw,56px);font-weight:1000;letter-spacing:7px;text-shadow:4px 4px 0 #180205,0 0 18px #ff8a8a;animation:jumpscareText .14s infinite alternate}@keyframes jumpscarePulse{from{transform:scale(1) rotate(-.5deg)}to{transform:scale(1.035) rotate(.5deg)}}@keyframes jumpscareFlash{0%,100%{filter:brightness(1)}50%{filter:brightness(2.2) contrast(1.5)}}@keyframes jumpscareFace{from{transform:scale(.92) translate(-5px,2px)}to{transform:scale(1.12) translate(5px,-3px)}}@keyframes jumpscareText{from{transform:translateX(-4px)}to{transform:translateX(4px)}}
+.weapon-bar{position:absolute;right:10px;bottom:10px;display:flex;gap:3px;padding:3px;background:rgba(25,25,35,.82);border:2px solid #6b6b78;border-radius:4px;box-shadow:0 2px 0 #111;z-index:2}.weapon-slot{width:36px;height:36px;padding:1px;border:2px solid #777;background:rgba(55,55,66,.9);color:#aaa;font-size:18px;line-height:27px;text-align:center;box-shadow:inset 0 0 0 1px #292934;cursor:pointer}.weapon-slot.owned{color:#fff;background:#4a4a5d}.weapon-slot.selected{border-color:#f5d76e;box-shadow:inset 0 0 0 1px #fff2a6,0 0 6px #ffd84d}.weapon-slot.empty{opacity:.45;cursor:default}.weapon-slot small{display:block;font-size:7px;line-height:5px;color:#fff;font-weight:900}
+@media(max-width:650px){.mobile{display:flex}.desktop{display:none}.help{font-size:12px}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>⭐ 704 跳躍大冒險</h1><div class="stats"><span>關卡：<b id="level">教學</b></span><span>🪙 <b id="coins">0</b></span><span>❤️ <b id="lives">5</b></span><span>⚔️ Lv.<b id="attackLevel">0</b></span><span>🧪 <b id="potions">0</b></span><span id="effectStatus" class="effect-status"></span></div></header>
+<div class="game-wrap"><canvas id="game" width="900" height="500"></canvas><div id="weaponBar" class="weapon-bar"><button id="slotSword" class="weapon-slot empty" title="尚未擁有刀">🗡️<small>刀</small></button><button id="slotBow" class="weapon-slot empty" title="尚未擁有弓">🏹<small>弓</small></button><button id="slotWand" class="weapon-slot empty" title="尚未擁有魔法棒">🪄<small>魔法</small></button></div></div>
+<div id="tutorialHint" class="tutorial-hint"><b>教學提示</b><br><span id="tutorialHintText">使用左右方向鍵或 A、D 移動角色。</span></div>
+<div id="chestHint" class="chest-hint">靠近寶箱後按 <b>E</b> 開啟</div>
+<div class="help"><span class="desktop">← → 移動　空白鍵／↑ 跳躍　滑鼠左鍵攻擊</span><span id="message">先選擇遊玩方式開始冒險！</span><button id="restart">重新開始</button></div>
+<div class="mobile"><div class="actions"><button id="jump">跳躍</button><div><button id="attack">🗡️<br>攻擊</button><button id="fire">🏹<br>射箭</button></div><button id="usePotion">🧪 使用藥水</button></div><div class="stick" id="stick"><div class="knob" id="knob"></div></div></div>
+</main>
+<div class="overlay" id="modeScreen"><div class="panel"><h2>⭐ 704 跳躍大冒險</h2><p>請先選擇遊玩方式</p><div class="choices"><button id="desktopMode">🖥️ 電腦版</button><button id="mobileMode">📱 手機版</button></div></div></div>
+<div class="overlay" id="tutorialScreen" style="display:none"><div class="panel"><h2>📘 教學關卡</h2><p id="tutorialText">歡迎來到 704 跳躍大冒險！<br>學會移動、跳躍、收集金幣和使用武器，再挑戰 10 個正式關卡。</p><button id="startTutorial">開始教學</button></div></div>
+<div id="shop"><div class="shop-panel"><h2>🏪 金幣商店</h2><p>目前金幣：<b id="shopCoins">0</b></p><div class="shop-items"><button id="buySword">🗡️ 購買刀<br>40 金幣</button><button id="buyBow">🏹 購買弓<br>60 金幣</button><button id="buyWand">🪄 魔法棒<br>150 金幣</button><button id="buyPotion">🧪 生命藥水<br>25 金幣</button><button id="buyAttack">⚔️ 攻擊升級<br><span id="attackCost">Lv.1：50 金幣</span></button></div><p id="shopMessage">刀：近戰攻擊；弓：遠程攻擊；魔法棒：魔法球碰到平台或怪物會爆炸。</p><button id="closeShop">開始闖關</button></div></div>
+<div id="jumpscare" class="jumpscare"><div><div class="jumpscare-face">☠️</div><div class="jumpscare-text">刺客伏擊！</div></div></div>
+<script>
+(()=>{
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const $=id=>document.getElementById(id),W=900,H=500,worldW=4000;
+const forestBossImage=new Image();forestBossImage.src='Graw.webp';
+const lavaBossImage=new Image();lavaBossImage.src='images(1).jpeg';
+const skyBossImage=new Image();skyBossImage.src='images(2).jpeg';
+let mode='desktop',level=0,coins=150,lives=5,keys={},camera=0,frame=0,over=false,won=false,started=false,shopOpen=false,bossRoom=false;
+let hasSword=false,hasBow=false,hasWand=false,weapon='none',arrows=0,slashCooldown=0,arrowCooldown=0,magicCooldown=0,bossHits=0,bossAttack=0,slashAnim=0,slashFacing=1,playerFacing=1;
+let bigTimer=0,guardTimer=0,bigFruitCooldown=0,guardCooldown=0,bigFruitUses=0,guardUses=0;
+let potions=0,attackLevel=0;
+const themeNames=['教學草原','楓葉森林','冰雪山脈','熔岩火山','幽暗森林','沙漠遺跡','深海珊瑚','天空島嶼','糖果樂園','幽靈城堡','魔王領地'];
+const themes=[
+ {sky:['#83dcff','#e7fbff'],ground:'#39b84c',soil:'#8b552c',accent:'#f29b35',kind:'forest'},
+ {sky:['#ffbd74','#fff0c9'],ground:'#d96b32',soil:'#75452e',accent:'#e84d36',kind:'maple'},
+ {sky:['#9bdcff','#f0fbff'],ground:'#dff7ff',soil:'#6e9eb8',accent:'#ffffff',kind:'snow'},
+ {sky:['#4b2340','#ff9b45'],ground:'#6b3730',soil:'#4b2929',accent:'#ff5a24',kind:'lava'},
+ {sky:['#253b55','#6c8b77'],ground:'#34754b',soil:'#493c36',accent:'#9ad16d',kind:'dark'},
+ {sky:['#f5c879','#fff0bd'],ground:'#d8a54d',soil:'#a96b36',accent:'#4c9d53',kind:'desert'},
+ {sky:['#167aa9','#9beaff'],ground:'#39a9a5',soil:'#286e82',accent:'#ff8eb8',kind:'ocean'},
+ {sky:['#7ebdff','#f4fbff'],ground:'#73c9a0',soil:'#638b82',accent:'#fff1a6',kind:'sky'},
+ {sky:['#ffb7df','#fff0fa'],ground:'#e88bc2',soil:'#a66b9b',accent:'#ffe16b',kind:'candy'},
+ {sky:['#31345c','#8880a7'],ground:'#77718b',soil:'#49465d',accent:'#c8f4ff',kind:'ghost'},
+ {sky:['#201b36','#873d55'],ground:'#58334d',soil:'#34263e',accent:'#ffb34d',kind:'boss'}
+];
+const bossLevels=[3,5,8,10],isBossLevel=n=>bossLevels.includes(n);
+const bossProfiles={
+  3:{name:'森林守衛',color:'#3d8b5b',room:'#243f35',skill:'衝刺',warning:'⚠️ 森林守衛準備突進！跳起或閃到身後！'},
+  5:{name:'熔岩巨像',color:'#b84d32',room:'#47252c',skill:'落石',warning:'⚠️ 落石標記出現！離開橘色落石區！'},
+  8:{name:'天空巫師',color:'#536fc4',room:'#283b67',skill:'法術連擊',warning:'⚠️ 天空巫師正在詠唱法術連擊！準備閃避！'},
+  10:{name:'魔王',color:'#7a254b',room:'#29263b',skill:'深淵連擊',warning:'⚠️ 魔王正在召喚深淵連擊！準備閃避！'}
+};
+function supportPlatform(x,w=30){
+  const candidates=platforms.filter(([px,py,pw])=>x+w>px&&x<px+pw);
+  if(candidates.length)return candidates.sort((a,b)=>a[1]-b[1])[0];
+  return platforms.slice().sort((a,b)=>{
+    const da=x<a[0]?a[0]-x:x>a[0]+a[2]?x-(a[0]+a[2]):0;
+    const db=x<b[0]?b[0]-x:x>b[0]+b[2]?x-(b[0]+b[2]):0;
+    return da-db;
+  })[0];
+}
+const player={x:55,y:350,w:30,h:40,vx:0,vy:0,on:false,inv:0};
+let platforms=[],gold=[],enemies=[],projectiles=[],chests=[],boss=null,nearbyChest=null,jumpscareTimer=0,bossTransformTimer=0;
+const moveSpeed=3.6;
+const levelName=()=>level===0?'教學':`第 ${level} 關`;
+function findNearbyChest(){
+  return chests.find(c=>!c.opened&&Math.abs(player.x+player.w/2-(c.x+c.w/2))<78&&Math.abs(player.y+player.h/2-(c.y+c.h/2))<70)||null;
+}
+function openNearbyChest(){
+  const c=findNearbyChest();
+  if(!c){$('message').textContent='請先靠近未開啟的寶箱。';return}
+  c.opened=true;nearbyChest=null;
+  const r=Math.random();
+  if(r<.15){
+    if(bigFruitCooldown>0||bigFruitUses>=2){coins+=5;$('message').textContent='🎁 大果實冷卻中或本關已達上限，改獲得 5 枚金幣！'}
+    else{bigTimer=480;bigFruitCooldown=1080;bigFruitUses++;player.w=42;player.h=52;player.y-=12;$('message').textContent='🎁 大果實！體型與跳躍能力暫時提升！'}
+  }
+  else if(r<.30){
+    if(guardCooldown>0||guardUses>=2){coins+=5;$('message').textContent='🎁 守護星冷卻中或本關已達上限，改獲得 5 枚金幣！'}
+    else{guardTimer=300;guardCooldown=1080;guardUses++;$('message').textContent='🎁 守護星！暫時不會受到傷害！'}
+  }
+  else if(r<.40){
+    lives=Math.max(0,lives-1);if(lives===0){loseRandomWeapon();over=true}jumpscareTimer=72;$('jumpscare').style.display='flex';$('message').textContent='🎁 刺客伏擊！直接受到 1 點傷害！';
+  }else if(r<.90){coins+=5;$('message').textContent='🎁 獲得 5 枚金幣！'}
+  else{coins+=10;$('message').textContent='🎁 獲得 10 枚金幣！'}
+  updateUI();
+}
+function makeLevel(n){
+ const maps=[
+  // Tutorial: broad, simple platforms.
+  [[0,450,520,50],[570,420,180,30],[810,380,190,30],[1070,430,220,30],[1360,390,190,30],[1650,350,190,30],[1940,410,220,30],[2240,440,460,60],[350,350,100,18],[900,290,100,18]],
+  // Level 1: gentle staircase.
+  [[0,450,420,50],[470,410,150,30],[680,370,150,30],[900,330,150,30],[1120,390,180,30],[1370,350,150,30],[1580,300,170,30],[1830,360,170,30],[2070,400,150,30],[2300,440,400,60],[760,285,90,18],[1480,245,90,18]],
+  // Level 2: low valleys and high stepping stones.
+  [[0,450,340,50],[390,430,180,30],[650,390,130,30],[850,340,170,30],[1090,410,180,30],[1350,370,140,30],[1560,320,150,30],[1780,390,180,30],[2040,350,140,30],[2250,440,450,60],[520,330,90,18],[1210,290,90,18],[1900,285,90,18]],
+  // Level 3: long jumps and suspended ledges.
+  [[0,450,300,50],[360,400,130,30],[570,330,120,30],[780,390,130,30],[1000,310,130,30],[1220,380,140,30],[1450,300,130,30],[1670,370,140,30],[1900,300,140,30],[2130,390,140,30],[2350,440,350,60],[900,245,90,18],[1580,235,90,18]],
+  // Level 4: zig-zag platforms.
+  [[0,450,470,50],[520,390,140,30],[730,440,130,30],[920,350,150,30],[1140,410,130,30],[1340,320,150,30],[1560,390,130,30],[1760,300,150,30],[1980,380,140,30],[2190,330,140,30],[2390,440,310,60],[600,300,90,18],[1450,250,90,18]],
+  // Level 5: tall central climbs.
+  [[0,450,380,50],[430,410,150,30],[640,350,150,30],[850,290,150,30],[1060,350,150,30],[1270,410,150,30],[1480,350,150,30],[1690,290,150,30],[1900,350,150,30],[2110,410,150,30],[2340,440,360,60],[980,230,90,18],[1810,230,90,18]],
+  // Level 6: alternating low and high routes.
+  [[0,450,320,50],[370,420,190,30],[620,330,140,30],[820,400,190,30],[1070,310,140,30],[1270,390,190,30],[1520,300,140,30],[1720,380,190,30],[1970,290,140,30],[2170,390,150,30],[2390,440,310,60],[510,350,90,18],[1400,240,90,18],[2050,230,90,18]],
+  // Level 7: narrow stepping stones.
+  [[0,450,360,50],[410,410,105,24],[580,350,105,24],[750,400,105,24],[920,320,105,24],[1090,380,105,24],[1260,300,105,24],[1430,370,105,24],[1600,290,105,24],[1770,360,105,24],[1940,280,105,24],[2110,370,105,24],[2290,440,410,60],[1000,250,80,18],[1690,220,80,18]],
+  // Level 8: broad platforms with gaps.
+  [[0,450,500,50],[560,420,210,30],[830,350,210,30],[1100,430,210,30],[1370,340,210,30],[1640,420,210,30],[1910,330,210,30],[2180,410,170,30],[2400,440,300,60],[700,285,100,18],[1500,270,100,18],[2030,260,100,18]],
+  // Level 9: final approach, more vertical changes.
+  [[0,450,340,50],[390,400,130,30],[580,330,130,30],[770,390,130,30],[960,300,130,30],[1150,370,130,30],[1340,280,130,30],[1530,360,130,30],[1720,270,130,30],[1910,350,130,30],[2100,290,130,30],[2290,440,410,60],[650,250,85,18],[1410,210,85,18],[1980,220,85,18]],
+  // Level 10: approach to the separate boss-room entrance.
+  [[0,450,430,50],[480,400,140,30],[680,340,140,30],[880,410,140,30],[1080,330,140,30],[1280,390,140,30],[1480,310,140,30],[1680,380,140,30],[1880,300,140,30],[2080,380,140,30],[2300,440,400,60],[790,260,90,18],[1580,240,90,18]]
+ ];
+ const tutorial=[[0,450,520,50],[570,420,180,30],[810,380,190,30],[1070,430,220,30],[1360,390,190,30],[1650,350,190,30],[1940,410,220,30],[2240,440,460,60],[350,350,100,18],[900,290,100,18]];
+ platforms=(n===0?tutorial:maps[Math.max(0,Math.min(9,n-1))]).map(p=>p.slice());
+ if(isBossLevel(n)){
+   platforms.push([3000,450,1000,50]);
+   if(n===3)platforms.push([3170,360,180,22],[3650,310,180,22]);
+   if(n===5)platforms.push([3200,380,170,22],[3500,300,180,22],[3780,380,150,22]);
+   if(n===8)platforms.push([3150,370,170,22],[3450,290,180,22],[3750,370,170,22]);
+   if(n===10)platforms.push([3150,340,170,22],[3450,260,180,22],[3750,340,170,22]);
+ }
+
+ gold=Array.from({length:12+Math.min(n,10)},(_,i)=>({
+   x:130+i*(2420/(11+Math.min(n,10))),
+   y:350-(i%4)*24,
+   taken:false
+ }));
+ const chestXs=n===0?[390]:[330,820,1320,1840,2410];
+ chests=chestXs.map(x=>{
+   const support=supportPlatform(x,30),safeX=support?Math.max(support[0]+4,Math.min(x,support[0]+support[2]-34)):x;
+   return {x:safeX,y:support?support[1]-30:400,w:30,h:30,opened:false};
+ });
+ enemies=[];
+ const count=n===0?1:2+n;
+ for(let i=0;i<count;i++){
+   const x=300+i*(2200/count);
+   const type=n===0?'walker':n===1?(i===1?'archer':'walker'):n===2?(i===1?'archer':i===2?'thrower':'walker'):(i%5===0?'archer':i%5===1?'thrower':i%7===0?'assassin':'walker');
+   const floor=supportPlatform(x,28),safeX=floor?Math.max(floor[0]+4,Math.min(x,floor[0]+floor[2]-32)):x;
+   const y=floor?floor[1]-30:420;
+   enemies.push({x:safeX,y,type,w:28,h:30,dir:i%2?1:-1,alive:true,min:floor?floor[0]+2:Math.max(40,safeX-55),max:floor?floor[0]+floor[2]-30:Math.min(2640,safeX+55),shoot:(n===1?150:80)+i*12,dashCooldown:100});
+ }
+ projectiles=[];
+ boss=isBossLevel(n)?{x:3650,y:385,w:60,h:65,hp:10,swordHits:0,bowHits:0,attackTimer:n===10?180:150,telegraph:0,skill:null,phase:'normal',engaged:false,alive:true,profile:bossProfiles[n],level:n,forestCount:0,stunTimer:0,flying:false,lavaPlatformIndex:-1,lavaJumpTimer:0,lavaStartX:3650,lavaStartY:385,lavaTargetX:3650,lavaTargetY:385,skyPlatformIndex:-1,skyFlightTimer:0,skyStartX:3650,skyStartY:385,skyTargetX:3650,skyTargetY:385,skyCombo:0,finalPlatformIndex:-1,finalFlightTimer:0,finalStartX:3650,finalStartY:385,finalTargetX:3650,finalTargetY:385,finalCombo:0}:null;
+ if(n===0){gold=gold.slice(0,7)}
+}
+function attackUpgradeCost(){return [50,80,120][attackLevel]||null}
+function updateWeaponBar(){const slots=[['slotSword','sword',hasSword,'🗡️','刀'],['slotBow','bow',hasBow,'🏹','弓'],['slotWand','wand',hasWand,'🪄','魔法']];slots.forEach(([id,type,owned,icon,name])=>{const el=$(id);el.className='weapon-slot '+(owned?'owned':'empty')+(owned&&weapon===type?' selected':'');el.title=owned?`切換至${name}`:`尚未擁有${name}`;el.firstChild.textContent=icon});}
+function selectWeapon(type){const owned=type==='sword'?hasSword:type==='bow'?hasBow:hasWand;if(!owned){$('message').textContent='尚未擁有這件武器，請到商店購買。';return}weapon=type;$('message').textContent=`已切換至${type==='sword'?'刀':type==='bow'?'弓':'魔法棒'}。`;updateUI()}
+function loseRandomWeapon(){const owned=[];if(hasSword)owned.push('sword');if(hasBow)owned.push('bow');if(hasWand)owned.push('wand');if(!owned.length)return;const lost=owned[Math.floor(Math.random()*owned.length)];if(lost==='sword')hasSword=false;if(lost==='bow')hasBow=false;if(lost==='wand')hasWand=false;if(weapon===lost){const remain=owned.filter(w=>w!==lost);weapon=remain[0]||'none'}$('message').textContent=`武器遺失！隨機失去了${lost==='sword'?'刀':lost==='bow'?'弓':'魔法棒'}。`;updateWeaponBar()}
+function updateUI(){$('level').textContent=levelName();$('coins').textContent=coins;$('lives').textContent=lives;$('attackLevel').textContent=attackLevel;$('potions').textContent=potions;const effects=[];if(bigTimer>0)effects.push(`<span class="effect-pill effect-fruit">🍊 大果實 ${Math.ceil(bigTimer/60)}秒</span>`);else if(bigFruitCooldown>0)effects.push(`<span class="effect-pill effect-fruit">🍊 冷卻 ${Math.ceil(bigFruitCooldown/60)}秒</span>`);if(guardTimer>0)effects.push(`<span class="effect-pill effect-guard">⭐ 守護星 ${Math.ceil(guardTimer/60)}秒</span>`);else if(guardCooldown>0)effects.push(`<span class="effect-pill effect-guard">⭐ 冷卻 ${Math.ceil(guardCooldown/60)}秒</span>`);$('effectStatus').innerHTML=effects.join('');updateWeaponBar();}
+function resetPlayer(){
+ // 每次進入新關卡都完整重設角色狀態，避免沿用上一關的座標或速度。
+ player.x=55;player.y=350;player.w=30;player.h=40;
+ player.vx=0;player.vy=0;player.on=false;player.inv=90;
+ playerFacing=1;slashFacing=1;camera=0;bossRoom=false;
+ keys={};nearbyChest=null;slashAnim=0;slashCooldown=0;arrowCooldown=0;magicCooldown=0;
+ projectiles=[];
+ $('chestHint').style.display='none';
+}
+function openShop(){shopOpen=true;$('shop').style.display='flex';$('shopCoins').textContent=coins;$('attackCost').textContent=attackUpgradeCost()?`Lv.${attackLevel+1}：${attackUpgradeCost()} 金幣`:'已滿級';$('buyAttack').disabled=!attackUpgradeCost();$('shopMessage').textContent='買好裝備後開始本關。'}
+function updateTutorialHint(){
+  const box=$('tutorialHint'),text=$('tutorialHintText');
+  if(level!==0||over||won){box.style.display='none';return}
+  box.style.display='block';
+  const moveTip=mode==='mobile'?'按住右側 ←／→ 按鈕移動角色。':'使用 ← → 或 A、D 移動角色。';
+  if(player.x<300)text.textContent=moveTip;
+  else if(player.x<850)text.textContent=mode==='mobile'?'按「跳躍」越過前方平台。':'按空白鍵或 ↑ 跳躍，越過前方平台。';
+  else if(player.x<1500)text.textContent='靠近金幣就能自動收集，沿著平台繼續前進。';
+  else text.textContent='做得好！繼續向右走，抵達終點旗幟完成教學。';
+}
+function startLevel(n){
+ level=Math.max(0,Math.min(10,n));lives=5;
+ // 先清除上一關狀態，再建立新地圖，確保角色一定在新關卡出生點。
+ over=false;won=false;shopOpen=false;
+ $('shop').style.display='none';$('jumpscare').style.display='none';
+ makeLevel(level);resetPlayer();
+ bigTimer=0;guardTimer=0;bigFruitCooldown=0;guardCooldown=0;bigFruitUses=0;guardUses=0;
+ jumpscareTimer=0;bossTransformTimer=0;bossHits=0;bossAttack=0;started=true;
+ $('restart').textContent='重新開始';
+ $('message').textContent=level>0?'準備開始第 '+level+' 關！':'教學：移動、跳躍、收集金幣，抵達終點！';
+ updateUI();updateTutorialHint();
+ if(level>0)openShop();
+}
+function startGame(selected){mode=selected;$('modeScreen').style.display='none';$('tutorialScreen').style.display='flex';$('tutorialText').innerHTML=selected==='desktop'?'電腦版操作：← → 或 A、D 移動；空白鍵／↑ 跳躍；滑鼠左鍵攻擊。':'手機版操作：右側搖桿移動；跳躍按鈕跳躍；攻擊按鈕揮刀，射箭按鈕射箭。';}
+
+function drawTheme(){
+  const t=themes[Math.min(level,10)], grad=ctx.createLinearGradient(0,0,0,H);
+  grad.addColorStop(0,t.sky[0]);grad.addColorStop(1,t.sky[1]);
+  ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+  // distant silhouettes and repeated decorative props create a distinct MapleStory-like world per level
+  ctx.save();
+  ctx.globalAlpha=.28;
+  for(let i=0;i<8;i++){
+    const x=((i*155-camera*.18)%(W+220)+W+220)%(W+220)-100;
+    ctx.fillStyle=t.soil;
+    ctx.beginPath();ctx.moveTo(x-70,380);ctx.lineTo(x+15,150+(i%3)*45);ctx.lineTo(x+105,380);ctx.closePath();ctx.fill();
+  }
+  ctx.restore();
+  for(let i=0;i<9;i++){
+    const x=((i*137-camera*.35)%(W+180)+W+180)%(W+180)-80;
+    const y=300+(i%3)*38;
+    if(t.kind==='forest'||t.kind==='maple'||t.kind==='dark'){
+      ctx.fillStyle=t.soil;ctx.fillRect(x+20,y+35,13,85);
+      ctx.fillStyle=t.kind==='maple'?(i%2?'#e95d37':'#f5a13c'):t.accent;
+      ctx.beginPath();ctx.arc(x+26,y+20,38+(i%3)*7,0,Math.PI*2);ctx.fill();
+      if(t.kind==='maple'){ctx.fillStyle='#ffd17b';ctx.beginPath();ctx.ellipse(x+4,y+15,8,15,-.5,0,Math.PI*2);ctx.fill();}
+    }else if(t.kind==='snow'){
+      ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(x,y+80);ctx.lineTo(x+48,y-15);ctx.lineTo(x+96,y+80);ctx.fill();
+      ctx.fillStyle='#bcecff';ctx.fillRect(x+40,y+42,18,38);
+    }else if(t.kind==='lava'||t.kind==='boss'){
+      ctx.fillStyle='#37263e';ctx.fillRect(x+8,y+10,75,95);
+      ctx.fillStyle=t.accent;ctx.beginPath();ctx.moveTo(x+8,y+10);ctx.lineTo(x+45,y-35);ctx.lineTo(x+83,y+10);ctx.fill();
+      ctx.fillStyle='#ffcf68';ctx.fillRect(x+28,y+45,10,15);ctx.fillRect(x+55,y+45,10,15);
+    }else if(t.kind==='desert'){
+      ctx.fillStyle='#d6a14d';ctx.fillRect(x+42,y+20,12,95);ctx.fillRect(x+20,y+38,25,12);ctx.fillRect(x+20,y+38,12,32);ctx.fillRect(x+52,y+58,25,12);ctx.fillRect(x+65,y+58,12,30);
+      ctx.fillStyle='#b97b39';ctx.fillRect(x,y+112,100,7);
+    }else if(t.kind==='ocean'){
+      ctx.fillStyle='#6ce4e0';ctx.beginPath();ctx.moveTo(x+40,y+105);ctx.quadraticCurveTo(x+5,y+45,x+32,y+15);ctx.quadraticCurveTo(x+65,y+48,x+40,y+105);ctx.fill();
+      ctx.fillStyle='#ff9ecb';ctx.beginPath();ctx.arc(x+75,y+45,17,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#d7fbff';ctx.beginPath();ctx.arc(x+12,y+5,7,0,Math.PI*2);ctx.fill();
+    }else if(t.kind==='sky'){
+      ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x+25,y+50,24,0,7);ctx.arc(x+55,y+38,31,0,7);ctx.arc(x+85,y+52,22,0,7);ctx.fill();
+      ctx.fillStyle='#8c9fb5';ctx.fillRect(x+42,y+67,28,24);
+    }else if(t.kind==='candy'){
+      ctx.fillStyle='#ff83b9';ctx.fillRect(x+20,y+38,20,65);ctx.fillStyle='#fff2fb';ctx.fillRect(x+24,y+45,12,12);ctx.fillRect(x+24,y+70,12,12);
+      ctx.fillStyle='#ffd45c';ctx.beginPath();ctx.arc(x+70,y+55,25,0,Math.PI*2);ctx.fill();
+    }else{
+      ctx.fillStyle='#5c5a79';ctx.fillRect(x+15,y+15,65,105);ctx.fillStyle='#bdeeff';ctx.fillRect(x+30,y+45,12,20);ctx.fillRect(x+55,y+45,12,20);
+      ctx.fillStyle='#c5efff';ctx.globalAlpha=.65;ctx.beginPath();ctx.arc(x+85,y+10,11,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+    }
+  }
+  ctx.fillStyle=t.accent;ctx.font='bold 19px sans-serif';ctx.fillText(themeNames[level]||'冒險世界',18,30);
+}
+
+function drawEnemy(e){
+  const x=e.x-camera,y=e.y,cx=x+e.w/2;
+  ctx.save();
+  ctx.fillStyle='#1c2430';ctx.fillRect(x+5,y+25,7,5);ctx.fillRect(x+16,y+25,7,5);
+  if(e.type==='archer'){
+    ctx.fillStyle='#245f4a';ctx.beginPath();ctx.moveTo(x+3,y+15);ctx.lineTo(cx,y+4);ctx.lineTo(x+25,y+15);ctx.lineTo(x+22,y+29);ctx.lineTo(x+6,y+29);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#f2b27d';ctx.beginPath();ctx.arc(cx,y+12,8,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#183b35';ctx.beginPath();ctx.arc(cx,y+9,9,Math.PI,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#fff';ctx.fillRect(x+9,y+12,3,3);ctx.fillRect(x+17,y+12,3,3);
+    ctx.strokeStyle='#f0d39a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x+25,y+16,11,-1.2,1.2);ctx.stroke();ctx.beginPath();ctx.moveTo(x+25,y+5);ctx.lineTo(x+25,y+27);ctx.stroke();
+  }else if(e.type==='thrower'){
+    ctx.fillStyle='#b85b2d';ctx.fillRect(x+4,y+12,20,18);ctx.fillStyle='#f3bd7e';ctx.beginPath();ctx.arc(cx,y+10,8,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#71321f';ctx.fillRect(x+5,y+2,19,6);ctx.fillRect(x+8,y-2,13,5);ctx.fillStyle='#fff';ctx.fillRect(x+9,y+10,3,3);ctx.fillRect(x+17,y+10,3,3);
+    ctx.fillStyle='#ffcc58';ctx.beginPath();ctx.arc(x+27,y+17,6,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff0a6';ctx.stroke();
+  }else if(e.type==='assassin'){
+    ctx.fillStyle='#252b47';ctx.beginPath();ctx.moveTo(cx,y+2);ctx.lineTo(x+26,y+29);ctx.lineTo(x+2,y+29);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#d84d63';ctx.fillRect(x+2,y+2,24,5);ctx.fillStyle='#f1b28a';ctx.beginPath();ctx.arc(cx,y+13,7,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#181b2a';ctx.fillRect(x+8,y+11,4,3);ctx.fillRect(x+17,y+11,4,3);ctx.strokeStyle='#d9e7ff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+2,y+20);ctx.lineTo(x-5,y+27);ctx.moveTo(x+26,y+20);ctx.lineTo(x+33,y+27);ctx.stroke();
+  }else{
+    ctx.fillStyle='#7442ad';ctx.beginPath();ctx.arc(cx,y+14,13,0,Math.PI*2);ctx.fill();ctx.fillStyle='#a96be0';ctx.beginPath();ctx.arc(cx,y+9,9,Math.PI,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#ffe0b2';ctx.fillRect(x+8,y+12,4,4);ctx.fillRect(x+17,y+12,4,4);ctx.fillStyle='#2b1d43';ctx.fillRect(x+5,y+27,7,4);ctx.fillRect(x+17,y+27,7,4);
+  }
+  ctx.restore();
+}
+function drawPlayer(){
+  if(!Number.isFinite(player.x)||!Number.isFinite(player.y))return;
+  const x=player.x-camera,y=player.y;ctx.save();
+  if(bigTimer>0){const pulse=1+Math.sin(frame*.16)*.08;ctx.strokeStyle='#ff9f43';ctx.lineWidth=4;ctx.shadowColor='#ffd166';ctx.shadowBlur=16;ctx.beginPath();ctx.arc(x+15,y+20,29*pulse,0,Math.PI*2);ctx.stroke();ctx.shadowBlur=0;ctx.fillStyle='#ffcc58';ctx.font='bold 13px sans-serif';ctx.fillText('🍊',x-3,y-9)}
+  if(guardTimer>0){const pulse=1+Math.sin(frame*.12)*.05;ctx.strokeStyle='#7dd3fc';ctx.lineWidth=3;ctx.shadowColor='#38bdf8';ctx.shadowBlur=14;ctx.beginPath();ctx.arc(x+15,y+20,34*pulse,0,Math.PI*2);ctx.stroke();ctx.shadowBlur=0;for(let i=0;i<4;i++){const a=frame*.035+i*Math.PI/2;ctx.fillStyle='#ffe65c';ctx.beginPath();ctx.arc(x+15+Math.cos(a)*34,y+20+Math.sin(a)*34,3,0,Math.PI*2);ctx.fill()}}
+  ctx.fillStyle='#26344f';ctx.fillRect(x+4,y+31,9,9);ctx.fillRect(x+18,y+31,9,9);
+  ctx.fillStyle='#174b9b';ctx.beginPath();ctx.roundRect(x+4,y+15,22,20,5);ctx.fill();
+  ctx.fillStyle='#ffca8a';ctx.beginPath();ctx.arc(x+15,y+11,10,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#e94d48';ctx.beginPath();ctx.arc(x+15,y+7,11,Math.PI,Math.PI*2);ctx.fill();ctx.fillRect(x+4,y+5,22,5);
+  ctx.fillStyle='#18304b';ctx.fillRect(x+9,y+11,3,3);ctx.fillRect(x+18,y+11,3,3);ctx.fillStyle='#f4d35e';ctx.fillRect(x+12,y+21,7,5);
+  ctx.restore();
+}
+function drawBossCharacter(){
+  const x=boss.x-camera,y=boss.y,cx=x+boss.w/2;ctx.save();
+  if(boss.level===10&&boss.phase==='enraged'){const pulse=1+Math.sin(frame*.18)*.08;ctx.strokeStyle='#ff3b30';ctx.lineWidth=5;ctx.shadowColor='#ff0000';ctx.shadowBlur=22;ctx.beginPath();ctx.arc(cx,y+31,48*pulse,0,Math.PI*2);ctx.stroke();ctx.shadowBlur=0;ctx.fillStyle='#4b0d2a';ctx.globalAlpha=.9;ctx.beginPath();ctx.moveTo(x+5,y+18);ctx.lineTo(x-25,y-8);ctx.lineTo(x+2,y+3);ctx.lineTo(x-12,y-25);ctx.lineTo(x+18,y+5);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(x+55,y+18);ctx.lineTo(x+85,y-8);ctx.lineTo(x+58,y+3);ctx.lineTo(x+72,y-25);ctx.lineTo(x+42,y+5);ctx.closePath();ctx.fill();ctx.globalAlpha=1}
+  if(boss.level===3&&forestBossImage.complete){ctx.imageSmoothingEnabled=false;ctx.drawImage(forestBossImage,x-34,y-42,128,128);ctx.restore();return}
+  if(boss.level===5&&lavaBossImage.complete){ctx.imageSmoothingEnabled=true;ctx.drawImage(lavaBossImage,x-30,y-62,120,148);ctx.restore();return}
+  if(boss.level===8&&skyBossImage.complete){ctx.imageSmoothingEnabled=true;ctx.drawImage(skyBossImage,x-40,y-58,140,140);ctx.restore();return}
+  ctx.fillStyle='#171522';ctx.fillRect(x+7,y+55,15,10);ctx.fillRect(x+38,y+55,15,10);
+  if(boss.level===3){
+    ctx.fillStyle='#3d8b5b';ctx.beginPath();ctx.moveTo(cx,y+5);ctx.lineTo(x+57,y+58);ctx.lineTo(x+3,y+58);ctx.closePath();ctx.fill();ctx.strokeStyle='#8bd28a';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x+17,y+15);ctx.lineTo(x+5,y-4);ctx.lineTo(x+23,y+8);ctx.moveTo(x+43,y+15);ctx.lineTo(x+55,y-4);ctx.lineTo(x+37,y+8);ctx.stroke();
+  }else if(boss.level===5){
+    ctx.fillStyle='#b84d32';ctx.fillRect(x+4,y+15,52,45);ctx.fillStyle='#ff7043';ctx.beginPath();ctx.arc(cx,y+16,18,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ffd166';ctx.fillRect(x+13,y+20,8,5);ctx.fillRect(x+39,y+20,8,5);ctx.fillStyle='#6d2930';ctx.beginPath();ctx.moveTo(x+12,y+4);ctx.lineTo(x+19,y-10);ctx.lineTo(x+27,y+5);ctx.moveTo(x+33,y+5);ctx.lineTo(x+41,y-10);ctx.lineTo(x+48,y+4);ctx.fill();
+  }else if(boss.level===8){
+    ctx.fillStyle='#536fc4';ctx.beginPath();ctx.moveTo(cx,y+4);ctx.lineTo(x+58,y+62);ctx.lineTo(x+2,y+62);ctx.closePath();ctx.fill();ctx.fillStyle='#f0c9a3';ctx.beginPath();ctx.arc(cx,y+17,16,0,Math.PI*2);ctx.fill();ctx.fillStyle='#7f5bd0';ctx.beginPath();ctx.moveTo(x+7,y+6);ctx.lineTo(cx,y-23);ctx.lineTo(x+53,y+6);ctx.closePath();ctx.fill();ctx.fillStyle='#9be7ff';ctx.arc(cx,y-20,4,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(x+17,y+16,6,5);ctx.fillRect(x+37,y+16,6,5);
+  }else{
+    ctx.fillStyle='#7a254b';ctx.beginPath();ctx.moveTo(cx,y+3);ctx.lineTo(x+58,y+62);ctx.lineTo(x+2,y+62);ctx.closePath();ctx.fill();ctx.fillStyle='#d86b6b';ctx.beginPath();ctx.arc(cx,y+17,16,0,Math.PI*2);ctx.fill();ctx.fillStyle='#34263e';ctx.beginPath();ctx.moveTo(x+7,y+7);ctx.lineTo(x+17,y-14);ctx.lineTo(cx,y+2);ctx.lineTo(x+43,y-14);ctx.lineTo(x+53,y+7);ctx.closePath();ctx.fill();ctx.fillStyle=boss.phase==='enraged'?'#ff332e':'#ffdf45';ctx.fillRect(x+16,y+17,7,5);ctx.fillRect(x+37,y+17,7,5);if(boss.phase==='enraged'){ctx.fillStyle='#ffcf33';ctx.beginPath();ctx.moveTo(cx-13,y-7);ctx.lineTo(cx,y-25);ctx.lineTo(cx+13,y-7);ctx.closePath();ctx.fill();ctx.fillStyle='#ff3b30';ctx.beginPath();ctx.arc(cx,y+38,7,0,Math.PI*2);ctx.fill()}
+  }
+  ctx.restore();
+}
+
+function spawnMagicExplosion(x,y){
+ projectiles.push({x,y,life:26,kind:'magicExplosion'});
+ for(let i=0;i<18;i++){
+  const a=(Math.PI*2*i/18)+Math.random()*.16, speed=2.2+Math.random()*3.2;
+  projectiles.push({x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,life:18+Math.floor(Math.random()*10),kind:'magicSpark'});
+ }
+}
+function draw(){
+ ctx.clearRect(0,0,W,H);drawTheme();
+ // Every Boss has a separate enclosed arena with its own visual identity.
+ if(isBossLevel(level) && bossRoom){
+   const profile=bossProfiles[level];
+   ctx.fillStyle=profile.room;ctx.fillRect(3000-camera,0,1000,H);
+   ctx.fillStyle='#454052';ctx.fillRect(3000-camera,0,1000,42);ctx.fillRect(3000-camera,0,28,H);ctx.fillRect(3972-camera,0,28,H);
+   for(let x=3028;x<3970;x+=90){ctx.fillStyle=level===5?'#7b3c32':level===8?'#5069a0':'#5b5668';ctx.fillRect(x-camera,55,72,28);ctx.fillRect(x-camera,105,72,28);ctx.fillRect(x-camera,155,72,28)}
+   if(level===3){ctx.fillStyle='#58a66b';for(let x=3060;x<3950;x+=145){ctx.beginPath();ctx.arc(x-camera,230+(x%3)*28,32,0,Math.PI*2);ctx.fill()}}
+   if(level===5){ctx.fillStyle='#ff7043';for(let x=3070;x<3950;x+=170){ctx.fillRect(x-camera,430,80,8);ctx.beginPath();ctx.arc(x-camera+40,430,24,Math.PI,Math.PI*2);ctx.fill()}}
+   if(level===8){ctx.fillStyle='#a9e7ff';for(let x=3080;x<3950;x+=155){ctx.beginPath();ctx.arc(x-camera,210+(x%2)*40,5,0,Math.PI*2);ctx.fill()}}
+   ctx.fillStyle='#171522';ctx.fillRect(3000-camera,430,1000,70);
+   ctx.fillStyle='#777184';ctx.fillRect(3000-camera,450,1000,12);
+   ctx.fillStyle='#c6a45d';ctx.fillRect(3010-camera,320,22,110);ctx.fillRect(3968-camera,320,22,110);
+   ctx.fillStyle='#f0c76b';ctx.font='bold 18px sans-serif';ctx.fillText(profile.name+' BOSS ROOM',3280-camera,75);
+ }
+ if(!(level===10&&bossRoom)&&level===0){for(let i=0;i<10;i++){let x=i*330-(camera*.28%330);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x+45,90,24,0,7);ctx.arc(x+75,80,31,0,7);ctx.arc(x+108,92,22,0,7);ctx.fill()}}
+ platforms.forEach(([x,y,w,h])=>{if(isBossLevel(level)&&bossRoom&&x<3000)return;const t=themes[Math.min(level,10)];ctx.fillStyle=t.soil;ctx.fillRect(x-camera,y,w,h);ctx.fillStyle=t.ground;ctx.fillRect(x-camera,y,w,9);ctx.fillStyle=t.accent;for(let k=8;k<w-8;k+=28){ctx.fillRect(x-camera+k,y+11,5,3)}});
+ gold.forEach(g=>{if(!g.taken){ctx.fillStyle='#ffc928';ctx.beginPath();ctx.arc(g.x-camera,g.y,9,0,7);ctx.fill()}});
+ chests.forEach(c=>{
+   if(c.opened)return;
+   const x=c.x-camera;
+   ctx.fillStyle='#8a4b22';ctx.fillRect(x,c.y+8,c.w,c.h-8);
+   ctx.fillStyle='#d99a32';ctx.fillRect(x,c.y+5,c.w,9);
+   ctx.fillStyle='#f4c84d';ctx.fillRect(x+12,c.y+12,6,10);
+   ctx.strokeStyle='#603516';ctx.lineWidth=2;ctx.strokeRect(x+1,c.y+8,c.w-2,c.h-9);
+   if(nearbyChest===c){ctx.fillStyle='#fff8d6';ctx.strokeStyle='#b87916';ctx.lineWidth=2;ctx.fillRect(x-28,c.y-28,100,20);ctx.strokeRect(x-28,c.y-28,100,20);ctx.fillStyle='#68450b';ctx.font='bold 12px sans-serif';ctx.fillText(mode==='mobile'?'點擊開啟':'按 E 開啟',x-18,c.y-14)}
+ });
+ enemies.forEach(e=>{if(e.alive)drawEnemy(e)});
+ projectiles.forEach(p=>{
+   if(p.kind==='playerArrow'){
+     const dir=p.vx>=0?1:-1, sx=p.x-camera, sy=p.y;
+     ctx.strokeStyle='#6b3e1e';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx+dir*22,sy);ctx.stroke();
+     ctx.fillStyle='#d7dce3';ctx.beginPath();ctx.moveTo(sx+dir*27,sy);ctx.lineTo(sx+dir*17,sy-5);ctx.lineTo(sx+dir*17,sy+5);ctx.closePath();ctx.fill();
+     ctx.fillStyle='#8b5a2b';ctx.fillRect(sx+dir*2,sy-1,7,2);
+   }else if(p.kind==='enemyArrow'){
+     ctx.strokeStyle='#ffffff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(p.x-camera,p.y);ctx.lineTo(p.x-camera+(p.vx>=0?20:-20),p.y);ctx.stroke();
+     ctx.fillStyle='#ffffff';ctx.beginPath();ctx.moveTo(p.x-camera+(p.vx>=0?25:-25),p.y);ctx.lineTo(p.x-camera+(p.vx>=0?14:-14),p.y-5);ctx.lineTo(p.x-camera+(p.vx>=0?14:-14),p.y+5);ctx.closePath();ctx.fill();
+   }else if(p.kind==='playerMagic'){
+     ctx.strokeStyle='rgba(216,180,254,.45)';ctx.lineWidth=3;ctx.shadowColor='#a855f7';ctx.shadowBlur=12;ctx.beginPath();ctx.arc(p.x-camera,p.y,14+Math.sin(frame*.3)*3,frame*.08,frame*.08+Math.PI*1.4);ctx.stroke();ctx.fillStyle='#8b5cf6';ctx.beginPath();ctx.arc(p.x-camera,p.y,10,0,Math.PI*2);ctx.fill();ctx.fillStyle='#f5e8ff';ctx.beginPath();ctx.arc(p.x-camera-3,p.y-3,3,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+   }else if(p.kind==='magicExplosion'){
+     const t=1-p.life/26,r=12+66*t,alpha=Math.max(0,p.life/26),ex=p.x-camera,ey=p.y;ctx.save();ctx.globalAlpha=alpha;
+     ctx.fillStyle='#fff';ctx.shadowColor='#d8b4fe';ctx.shadowBlur=28;ctx.beginPath();ctx.arc(ex,ey,12+18*(1-t),0,Math.PI*2);ctx.fill();
+     ctx.strokeStyle='#e9d5ff';ctx.lineWidth=6;ctx.beginPath();ctx.arc(ex,ey,r,0,Math.PI*2);ctx.stroke();ctx.strokeStyle='#9b5de5';ctx.lineWidth=3;ctx.beginPath();ctx.arc(ex,ey,r*.62,0,Math.PI*2);ctx.stroke();
+     for(let i=0;i<12;i++){const a=i*Math.PI/6+frame*.025,rr=r*(.72+.12*Math.sin(i*2+frame*.12)),sx=ex+Math.cos(a)*rr,sy=ey+Math.sin(a)*rr;ctx.fillStyle=i%2?'#c084fc':'#ffd166';ctx.beginPath();ctx.moveTo(sx,sy-5);ctx.lineTo(sx+4,sy);ctx.lineTo(sx,sy+5);ctx.lineTo(sx-4,sy);ctx.closePath();ctx.fill()}
+     ctx.strokeStyle='#fff';ctx.lineWidth=2;for(let i=0;i<8;i++){const a=i*Math.PI/4+frame*.04;ctx.beginPath();ctx.moveTo(ex+Math.cos(a)*8,ey+Math.sin(a)*8);ctx.lineTo(ex+Math.cos(a)*r*1.18,ey+Math.sin(a)*r*1.18);ctx.stroke()}
+     ctx.restore();
+   }else if(p.kind==='magicSpark'){
+     const a=Math.max(0,p.life/28);ctx.save();ctx.globalAlpha=a;ctx.fillStyle=p.life%2?'#ffd166':'#e9d5ff';ctx.shadowColor='#c084fc';ctx.shadowBlur=12;ctx.beginPath();ctx.arc(p.x-camera,p.y,2.5+(p.life%3),0,Math.PI*2);ctx.fill();ctx.restore();
+   }else if(p.kind==='magic'){
+     ctx.fillStyle='#b45cff';ctx.shadowColor='#e4b8ff';ctx.shadowBlur=10;ctx.beginPath();ctx.arc(p.x-camera,p.y,8,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+   }else if(p.kind==='bossCurse'){
+     ctx.strokeStyle='#d58cff';ctx.lineWidth=4;ctx.shadowColor='#8b2cff';ctx.shadowBlur=16;ctx.beginPath();ctx.arc(p.x-camera,p.y,10,frame*.12,frame*.12+Math.PI*1.5);ctx.stroke();ctx.fillStyle='#6b28a8';ctx.beginPath();ctx.arc(p.x-camera,p.y,6,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+   }else if(p.kind==='bossFireball'){
+     ctx.fillStyle='#e53935';ctx.shadowColor='#ff8a65';ctx.shadowBlur=14;ctx.beginPath();ctx.arc(p.x-camera,p.y,11,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+   }else if(p.kind==='bossRock'){
+     ctx.strokeStyle='#ffb74d';ctx.lineWidth=5;ctx.shadowColor='#ff6f00';ctx.shadowBlur=12;ctx.beginPath();ctx.moveTo(p.x-camera,p.y-26);ctx.lineTo(p.x-camera,p.y-9);ctx.stroke();ctx.fillStyle='#ff7043';ctx.beginPath();ctx.arc(p.x-camera,p.y,13,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+   }else if(p.kind==='skyBolt'){
+     ctx.strokeStyle='#d9c7ff';ctx.lineWidth=4;ctx.shadowColor='#9d6cff';ctx.shadowBlur=14;ctx.beginPath();ctx.moveTo(p.x-camera,p.y);ctx.lineTo(p.x-camera-p.vx*3,p.y-p.vy*3);ctx.lineTo(p.x-camera-p.vx*5+4,p.y-p.vy*5+((frame%2)*6-3));ctx.stroke();ctx.shadowBlur=0;
+   }else if(p.kind==='skyOrb'){
+     ctx.fillStyle='#75e7ff';ctx.shadowColor='#b9f6ff';ctx.shadowBlur=15;ctx.beginPath();ctx.arc(p.x-camera,p.y,9+Math.sin(frame*.2)*2,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(p.x-camera-2,p.y-2,3,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+   }else if(p.kind==='bossWind'){
+     ctx.strokeStyle='#9be7ff';ctx.lineWidth=5;ctx.shadowColor='#d8f7ff';ctx.shadowBlur=10;ctx.beginPath();ctx.arc(p.x-camera,p.y,12,0,Math.PI*1.5);ctx.stroke();ctx.shadowBlur=0;
+   }else if(p.kind==='bossCharge'){
+     ctx.fillStyle='#7de08a';ctx.globalAlpha=.8;ctx.fillRect(p.x-camera,p.y-8,42,16);ctx.globalAlpha=1;
+   }else if(p.kind==='bossTree'){
+     const tx=p.x-camera,ty=p.y;ctx.fillStyle='#6b351d';ctx.fillRect(tx-5,ty-42,10,42);ctx.fillStyle='#2f8f4e';ctx.beginPath();ctx.arc(tx,ty-55,23,0,Math.PI*2);ctx.arc(tx-17,ty-42,17,0,Math.PI*2);ctx.arc(tx+17,ty-42,17,0,Math.PI*2);ctx.fill();ctx.fillStyle='#7ad66b';ctx.beginPath();ctx.arc(tx-8,ty-59,7,0,Math.PI*2);ctx.arc(tx+10,ty-49,6,0,Math.PI*2);ctx.fill();
+   }else if(p.kind==='bossShock'){
+     ctx.strokeStyle='#ffd43b';ctx.lineWidth=6;ctx.shadowColor='#fff176';ctx.shadowBlur=10;ctx.beginPath();ctx.moveTo(p.x-camera,p.y+8);ctx.lineTo(p.x-camera+30,p.y-6);ctx.lineTo(p.x-camera+60,p.y+8);ctx.stroke();ctx.shadowBlur=0;
+   }else{
+     ctx.fillStyle='#f28b35';ctx.fillRect(p.x-camera,p.y,14,5);
+   }
+ });
+ if(boss&&boss.alive){drawBossCharacter();ctx.fillStyle='#222';ctx.fillRect(boss.x-camera,boss.y-15,60,8);ctx.fillStyle='#e43b4b';ctx.fillRect(boss.x-camera,boss.y-15,60*Math.max(0,1-(weapon==='sword'?boss.swordHits/10:boss.bowHits/15)),8);ctx.fillStyle='#222';ctx.font='bold 15px sans-serif';ctx.fillText(boss.profile.name,boss.x-camera,boss.y-22);if(boss.telegraph>0){ctx.textAlign='center';ctx.fillStyle=boss.phase==='enraged'?'#ffd43b':'#ff6b5f';ctx.font='bold 20px sans-serif';ctx.fillText(boss.skill,boss.x+boss.w/2-camera,boss.y-48);ctx.textAlign='left'}}
+ if(isBossLevel(level)&&!bossRoom){
+   ctx.fillStyle='#44304f';ctx.fillRect(2580-camera,320,70,130);ctx.fillStyle='#d6a84e';ctx.fillRect(2588-camera,330,54,120);ctx.fillStyle='#fff0b0';ctx.beginPath();ctx.arc(2630-camera,390,4,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#fff';ctx.font='bold 15px sans-serif';ctx.fillText('Boss 房間 →',2520-camera,300);
+ }else if(!isBossLevel(level)){ctx.fillStyle='#46566b';ctx.fillRect(2580-camera,275,8,175);ctx.fillStyle='#ffdf45';ctx.fillRect(2588-camera,278,65,42)}
+ if(isBossLevel(level)&&bossRoom&&!boss?.alive){ctx.fillStyle='#44304f';ctx.fillRect(3890-camera,320,55,130);ctx.fillStyle='#d6a84e';ctx.fillRect(3898-camera,330,39,120);ctx.fillStyle='#fff';ctx.font='bold 13px sans-serif';ctx.fillText('出口',3900-camera,305)}
+ if(guardTimer>0){ctx.strokeStyle='#ffe65c';ctx.lineWidth=4;ctx.beginPath();ctx.arc(player.x-camera+player.w/2,player.y+player.h/2,Math.max(player.w,player.h)*.78,0,Math.PI*2);ctx.stroke()}
+  drawPlayer();
+ if(slashAnim>0){
+   const t=1-slashAnim/12, px=player.x-camera+player.w/2, py=player.y+22;
+   ctx.save();ctx.translate(px,py);ctx.scale(slashFacing,1);
+   ctx.strokeStyle='#fff2a6';ctx.lineWidth=5;ctx.lineCap='round';
+   ctx.beginPath();ctx.arc(18,0,31,-1.05+t*.25,1.05-t*.25);ctx.stroke();
+   ctx.strokeStyle='#e9eef7';ctx.lineWidth=4;
+   ctx.beginPath();ctx.moveTo(8,-7);ctx.lineTo(42,-17+t*8);ctx.stroke();
+   ctx.restore();
+ }
+ if(bossTransformTimer>0&&boss&&boss.level===10){const t=1-bossTransformTimer/100,flash=Math.sin(t*Math.PI);ctx.fillStyle=`rgba(95,0,18,${.22+.28*flash})`;ctx.fillRect(0,0,W,H);ctx.strokeStyle=`rgba(255,45,45,${.45+.45*flash})`;ctx.lineWidth=5+flash*8;ctx.beginPath();ctx.arc(W/2,H/2,80+t*420,0,Math.PI*2);ctx.stroke();ctx.textAlign='center';ctx.fillStyle='#ffdf45';ctx.shadowColor='#ff0000';ctx.shadowBlur=22;ctx.font='900 34px sans-serif';ctx.fillText('魔王覺醒',W/2,H/2-28);ctx.fillStyle='#fff';ctx.font='bold 19px sans-serif';ctx.fillText('第二階段：深淵降臨',W/2,H/2+12);ctx.shadowBlur=0;ctx.textAlign='left'}
+ if(over||won){ctx.fillStyle='#10243bdc';ctx.fillRect(0,0,W,H);ctx.textAlign='center';ctx.fillStyle='white';ctx.font='bold 42px sans-serif';ctx.fillText(won?'🎉 闖關成功！':'遊戲結束',W/2,H/2);ctx.font='bold 20px sans-serif';ctx.fillText(won?(level===10?'恭喜通關全部 10 關！':'按「下一關」繼續'):'按「重新開始」再挑戰',W/2,H/2+40)}
+}
+function hit(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
+function respawnAtBossDoor(){
+ player.x=3028;player.y=410;player.vx=0;player.vy=0;player.inv=150;bossRoom=true;projectiles=[];over=false;$('message').textContent='💫 你在 Boss 房間倒下了，已復活在入口門口！';updateUI();
+}
+function takeMonsterDamage(){
+  if(player.inv>0 || guardTimer>0 || over) return false;
+  if(lives<=1){
+    lives=0;
+    loseRandomWeapon();
+    if(bossRoom){lives=5;respawnAtBossDoor()}
+    else{over=true;$('message').textContent='生命值歸零！遊戲結束！'}
+  }else{
+    lives--;
+    player.inv=90; // 約 1.5 秒無敵（以 60 FPS 計算）
+    $('message').textContent=`受到攻擊！剩餘 ${lives} 滴血，獲得 1.5 秒無敵時間！`;
+  }
+  updateUI();
+  return true;
+}
+function swing(){
+ const bareHands=!hasSword&&!hasBow&&!hasWand;
+ if(!hasSword&&!bareHands){$('message').textContent='請到商店購買刀（40 金幣）！';return}
+ if(slashCooldown)return;
+ slashCooldown=bareHands?32:25;slashAnim=12;slashFacing=playerFacing;
+ const reach=(bareHands?38:45)+attackLevel*8,area={x:playerFacing>0?player.x+player.w-2-reach+45:player.x-reach+2,y:player.y+3,w:reach,h:player.h-4};
+ enemies.forEach(e=>{if(e.alive&&hit(area,e)){e.alive=false;coins+=2;$('message').textContent=bareHands?'👊 基本攻擊擊敗敵人！':'';updateUI()}});
+ if(boss&&boss.alive&&bossRoom&&hit(area,boss)&&(boss.level!==3||boss.stunTimer>0)){
+   boss.swordHits+=1+attackLevel;
+   if(boss.swordHits>=10){boss.alive=false;coins+=20;$('message').textContent='Boss 被打敗了！'}
+   else $('message').textContent=bareHands?`Boss 受到基本攻擊：${boss.swordHits}/10`:`Boss 受到刀擊：${boss.swordHits}/10`;
+   updateUI();
+ }
+}
+function shoot(){
+ if(weapon==='wand'){
+  if(!hasWand){$('message').textContent='請到商店購買魔法棒（150 金幣）！';return}
+  if(magicCooldown)return;
+  magicCooldown=32;
+  const dir=playerFacing;projectiles.push({x:dir>0?player.x+player.w+4:player.x-8,y:player.y+18,vx:dir*(6.2+attackLevel*.45),vy:0,gravity:.08,life:150,kind:'playerMagic'});return;
+ }
+ if(!hasBow){$('message').textContent='請到商店購買弓（60 金幣）！';return}
+ if(arrowCooldown)return;
+ arrowCooldown=22;
+ const dir=playerFacing;
+ projectiles.push({x:dir>0?player.x+player.w+4:player.x-8,y:player.y+20,vx:dir*(8+attackLevel*.8),life:130,kind:'playerArrow'});
+}
+function usePotion(){
+ if(potions<=0){$('message').textContent='目前沒有生命藥水。';return}
+ if(lives>=5){$('message').textContent='生命值已滿，不會消耗藥水。';return}
+ potions--;lives=Math.min(5,lives+1);$('message').textContent='🧪 使用生命藥水，恢復 1 滴生命！';updateUI();
+}
+function tick(){
+ frame++;
+ // 關卡切換或碰撞計算若產生無效座標，立即把角色救回出生點，避免人物消失。
+ if(started&&(!Number.isFinite(player.x)||!Number.isFinite(player.y)||!Number.isFinite(player.vx)||!Number.isFinite(player.vy))){
+   player.x=55;player.y=350;player.vx=0;player.vy=0;player.on=false;player.w=30;player.h=40;player.inv=90;
+   camera=0;keys={};$('message').textContent='角色位置已自動修復，請繼續冒險！';
+ }
+
+ if(jumpscareTimer>0){jumpscareTimer--;if(jumpscareTimer===0)$('jumpscare').style.display='none'}
+ if(bossTransformTimer>0)bossTransformTimer--;
+ if(started&&!over&&!won&&!shopOpen){
+ let dir=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0);player.vx=dir*moveSpeed;if(dir!==0)playerFacing=dir;
+ player.x=Math.max(bossRoom?3028:0,Math.min(bossRoom?3940:worldW-player.w,player.x+player.vx));
+ if(isBossLevel(level)&&!bossRoom&&player.x>2540){
+   bossRoom=true;player.x=3050;player.y=410;player.vx=0;player.vy=0;
+   enemies=[];projectiles=[];
+   if(boss){boss.engaged=true;boss.attackTimer=60;boss.telegraph=0;boss.skill=null;if(boss.level===3){boss.flying=true;boss.y=285;boss.forestCount=0;boss.stunTimer=0;}}
+   $('message').textContent=boss?boss.profile.warning:'進入 Boss 房間！打敗 Boss 後從右側出口離開！';
+ }
+ if((keys.Space||keys.ArrowUp||keys.KeyW)&&player.on){player.vy=-12.5;player.on=false}
+ let old=player.y;player.vy=Math.min(14,player.vy+.58);player.y+=player.vy;player.on=false;
+ platforms.forEach(([x,y,w])=>{if(player.x+player.w>x&&player.x<x+w&&old+player.h<=y&&player.y+player.h>=y&&player.vy>=0){player.y=y-player.h;player.vy=0;player.on=true}});
+ if(player.y>H+60){
+   if(bossRoom){lives--;if(lives<=0){loseRandomWeapon();lives=5}respawnAtBossDoor()}
+   else{lives--;player.x=55;player.y=300;if(lives<=0){loseRandomWeapon();over=true}updateUI()}
+ }
+ gold.forEach(g=>{if(!g.taken&&Math.abs(player.x+15-g.x)<22&&Math.abs(player.y+20-g.y)<25){g.taken=true;coins++;updateUI()}});
+ nearbyChest=findNearbyChest();
+ $('chestHint').style.display=nearbyChest?'block':'none';
+ if(nearbyChest)$('chestHint').innerHTML=mode==='mobile'?'靠近寶箱後直接點擊寶箱取得獎勵':'靠近寶箱後按 <b>E</b> 開啟';
+ enemies.forEach(e=>{
+    if(!e.alive)return;
+    const dx=(player.x+player.w/2)-(e.x+e.w/2),dist=Math.abs(dx);
+    if(e.type==='assassin'){
+      if(e.dashCooldown>0)e.dashCooldown--;
+      if(dist<330){e.dir=dx>=0?1:-1;if(e.dashCooldown<=0){e.x+=e.dir*4.8;e.dashCooldown=100}else e.x+=e.dir*1.2}else e.x+=e.dir*1.1;
+      if(e.x<e.min){e.x=e.min;e.dir=1}if(e.x>e.max){e.x=e.max;e.dir=-1}
+    }else{
+      const speed=e.type==='walker'?1.1:0.65+level*.025,next=e.x+e.dir*speed;
+      if(next<e.min||next>e.max)e.dir*=-1;
+      e.x=Math.max(e.min,Math.min(e.max,e.x+e.dir*speed));
+      if((e.type==='archer'||e.type==='thrower')&&dist<430){
+        e.shoot--;
+        if(e.shoot<=0){
+          e.shoot=e.type==='archer'?125:155;
+          const vx=(dx>=0?1:-1)*(e.type==='archer'?4.2:3.0);
+          projectiles.push({x:e.x+e.w/2,y:e.y+13,vx,life:180,kind:e.type==='archer'?'enemyArrow':'magic'});
+        }
+      }
+    }
+    if(hit(player,e)&&player.inv<=0&&guardTimer<=0){takeMonsterDamage()}
+  });
+ projectiles=projectiles.filter(p=>{
+    const previousX=p.x,previousY=p.y;p.x+=p.vx;p.y+=(p.vy||0);if(p.gravity)p.vy+=p.gravity;p.life--;
+    const box=p.kind==='bossShock'?{x:p.x,y:p.y-8,w:60,h:18}:p.kind==='bossTree'?{x:p.x-20,y:p.y-70,w:40,h:70}:p.kind==='bossCharge'?{x:p.x,y:p.y-8,w:42,h:16}:p.kind==='bossRock'?{x:p.x-13,y:p.y-13,w:26,h:26}:{x:p.x-9,y:p.y-9,w:(p.kind==='bossFireball'||p.kind==='playerMagic')?22:18,h:(p.kind==='bossFireball'||p.kind==='playerMagic')?22:18};
+    if(p.kind==='playerMagic'){
+      const sweep={x:Math.min(previousX,p.x)-11,y:Math.min(previousY,p.y)-11,w:Math.abs(p.x-previousX)+22,h:Math.abs(p.y-previousY)+22};
+      const platformHit=platforms.some(([px,py,pw,ph])=>sweep.x<px+pw&&sweep.x+sweep.w>px&&sweep.y<py+ph&&sweep.y+sweep.h>py);
+      if(platformHit){spawnMagicExplosion(p.x,p.y);return false}
+      for(const e of enemies){if(e.alive&&((hit(box,e))||(sweep.x<e.x+e.w&&sweep.x+sweep.w>e.x&&sweep.y<e.y+e.h&&sweep.y+sweep.h>e.y))){e.alive=false;coins+=2;projectiles.push({x:p.x,y:p.y,life:18,kind:'magicExplosion'});updateUI();return false}}
+      if(boss&&boss.alive&&bossRoom&&(hit(box,boss)||(sweep.x<boss.x+boss.w&&sweep.x+sweep.w>boss.x&&sweep.y<boss.y+boss.h&&sweep.y+sweep.h>boss.y))){boss.bowHits+=1+attackLevel;if(boss.bowHits>=15){boss.alive=false;coins+=20;$('message').textContent='Boss 被魔法爆炸擊敗了！'}else $('message').textContent=`Boss 受到魔法攻擊：${Math.min(15,boss.bowHits)}/15`;projectiles.push({x:p.x,y:p.y,life:18,kind:'magicExplosion'});updateUI();return false}
+    }
+    if(p.kind==='playerArrow'){
+      for(let e of enemies){if(e.alive&&hit(box,e)){e.alive=false;coins+=2;updateUI();return false}}
+      if(boss&&boss.alive&&bossRoom&&hit(box,boss)&&(boss.level!==3||boss.stunTimer>0)){boss.bowHits+=1+attackLevel;if(boss.bowHits>=15){boss.alive=false;coins+=20;$('message').textContent='Boss 被打敗了！'}else $('message').textContent=`Boss 受到弓箭攻擊：${Math.min(15,boss.bowHits)}/15`;return false}
+    }else if(hit(player,box)&&player.inv<=0&&guardTimer<=0){
+       if(p.kind==='bossTree'&&p.hitPlayer)return p.life>0;
+       takeMonsterDamage();if(p.kind==='bossTree'){p.hitPlayer=true;return p.life>0}return false;
+     }
+    return p.life>0;
+  });
+ if(boss&&boss.alive&&bossRoom){
+   if(!boss.engaged && player.x+player.w>=boss.x-220){
+     boss.engaged=true;boss.attackTimer=boss.level===10?150:120;
+     $('message').textContent=boss.profile.warning;
+   }
+   if(boss.engaged){
+     if(boss.level===3){
+       if(boss.stunTimer>0){
+         boss.stunTimer--;boss.y=385;
+         if(boss.stunTimer===0){boss.flying=true;boss.y=285;boss.forestCount=0;boss.attackTimer=45;$('message').textContent='森林守護者重新飛起來了！';}
+       }else if(boss.flying){
+         if(boss.telegraph>0){
+           boss.telegraph--;
+           if(boss.telegraph===0){
+             for(let tx=3070;tx<=3910;tx+=105)projectiles.push({x:tx,y:450,life:90,kind:'bossTree',hitPlayer:false});
+             boss.forestCount++;boss.attackTimer=105;boss.skill=null;
+             if(boss.forestCount>=3){boss.flying=false;boss.y=385;boss.stunTimer=240;$('message').textContent='🌲 三次樹列結束！森林守護者倒地眩暈，快攻擊！';}
+           }
+         }else{boss.attackTimer--;if(boss.attackTimer<=0){boss.skill='樹海突刺';boss.telegraph=45;$('message').textContent='⚠️ 森林守護者飛起來了！地面樹列即將出現！';}}
+       }
+     }else{
+       const progress=Math.max(boss.swordHits/10,boss.bowHits/15),nextPhase=progress>=.5?'enraged':'normal';
+       if(boss.level===10&&boss.phase!=='enraged'&&nextPhase==='enraged'){bossTransformTimer=100;$('message').textContent='⚠️ 魔王正在覺醒！第二階段降臨！';}
+       boss.phase=nextPhase;
+       if(boss.level===10&&boss.finalFlightTimer>0){
+         const t=1-boss.finalFlightTimer/56;boss.finalFlightTimer--;boss.x=boss.finalStartX+(boss.finalTargetX-boss.finalStartX)*t;boss.y=boss.finalStartY+(boss.finalTargetY-boss.finalStartY)*t-78*Math.sin(t*Math.PI);
+         if(boss.finalFlightTimer===0){boss.x=boss.finalTargetX;boss.y=boss.finalTargetY;boss.attackTimer=38;$('message').textContent='魔王降臨於另一座深淵平台！';}
+       }else if(boss.level===8&&boss.skyFlightTimer>0){
+         const t=1-boss.skyFlightTimer/50;boss.skyFlightTimer--;boss.x=boss.skyStartX+(boss.skyTargetX-boss.skyStartX)*t;boss.y=boss.skyStartY+(boss.skyTargetY-boss.skyStartY)*t-58*Math.sin(t*Math.PI);
+         if(boss.skyFlightTimer===0){boss.x=boss.skyTargetX;boss.y=boss.skyTargetY;boss.attackTimer=45;$('message').textContent='天空巫師抵達浮空平台，準備下一輪法術！';}
+       }else if(boss.level===5&&boss.lavaJumpTimer>0){
+         const t=1-boss.lavaJumpTimer/42;boss.lavaJumpTimer--;boss.x=boss.lavaStartX+(boss.lavaTargetX-boss.lavaStartX)*t;boss.y=boss.lavaStartY+(boss.lavaTargetY-boss.lavaStartY)*t-70*Math.sin(t*Math.PI);if(boss.lavaJumpTimer===0){boss.x=boss.lavaTargetX;boss.y=boss.lavaTargetY;boss.attackTimer=75;$('message').textContent='熔岩巨像抵達下一個平台！';}
+       }else if(boss.telegraph>0){
+         boss.telegraph--;
+         if(boss.telegraph===0){
+           const dir=player.x+player.w/2>=boss.x+boss.w/2?1:-1;
+           if(boss.level===5){for(let i=0;i<13;i++){const mx=3050+i*72+(Math.random()*28-14);projectiles.push({x:mx,y:-80-Math.random()*120,vx:0,vy:2.5+Math.random()*1.2,gravity:.16,life:190,kind:'bossRock'});}const lavaPlatforms=[[3200,385],[3500,235],[3780,315],[3650,385]],next=(boss.lavaPlatformIndex+1)%lavaPlatforms.length,target=lavaPlatforms[next];boss.lavaPlatformIndex=next;boss.lavaStartX=boss.x;boss.lavaStartY=boss.y;boss.lavaTargetX=target[0];boss.lavaTargetY=target[1];boss.lavaJumpTimer=42;boss.attackTimer=0;boss.skill=null;$('message').textContent='☄️ 流星群落下！熔岩巨像跳往下一個平台！';
+           }else if(boss.level===8){
+             const sx=boss.x+boss.w/2,sy=boss.y+25,combo=boss.skyCombo%3;
+             if(combo===0){[-.3,0,.3].forEach(angle=>projectiles.push({x:sx,y:sy,vx:dir*4.4,vy:angle*4.4,life:165,kind:'skyBolt'}));}
+             else if(combo===1){for(let i=0;i<8;i++){const a=i*Math.PI/4;projectiles.push({x:sx,y:sy,vx:Math.cos(a)*3.2,vy:Math.sin(a)*3.2,life:150,kind:'skyOrb'});}}
+             else {[-.22,0,.22].forEach(angle=>projectiles.push({x:sx,y:sy,vx:dir*4.8,vy:angle*4.8,life:165,kind:'skyBolt'}));for(let i=0;i<4;i++){const a=i*Math.PI/2;projectiles.push({x:sx,y:sy,vx:Math.cos(a)*2.5,vy:Math.sin(a)*2.5,life:135,kind:'skyOrb'});}}
+             const skyPlatforms=[[3150,305],[3450,225],[3750,305]],next=(boss.skyPlatformIndex+1)%skyPlatforms.length,target=skyPlatforms[next];boss.skyPlatformIndex=next;boss.skyStartX=boss.x;boss.skyStartY=boss.y;boss.skyTargetX=target[0];boss.skyTargetY=target[1];boss.skyFlightTimer=50;boss.skyCombo=(boss.skyCombo+1)%3;boss.attackTimer=0;boss.skill=null;$('message').textContent='✨ 法術連擊完成！天空巫師飛往下一座浮空平台！';
+           }else if(boss.level===10){
+             const sx=boss.x+boss.w/2,sy=boss.y+25,combo=boss.finalCombo%3,dx=(player.x+player.w/2)-sx,dy=(player.y+player.h/2)-sy,len=Math.hypot(dx,dy)||1;
+             if(combo===0){[-.28,0,.28].forEach(a=>projectiles.push({x:sx,y:sy,vx:(dx/len)*4.5-a*(dy/len),vy:(dy/len)*4.5+a*(dx/len),life:175,kind:'bossCurse'}));projectiles.push({x:sx,y:430,vx:boss.x<player.x?5.2:-5.2,life:170,kind:'bossShock'});}
+             else if(combo===1){for(let i=0;i<8;i++){const a=i*Math.PI/4;projectiles.push({x:sx,y:sy,vx:Math.cos(a)*3.3,vy:Math.sin(a)*3.3,gravity:.025,life:160,kind:'bossFireball'});}projectiles.push({x:sx,y:430,vx:boss.x<player.x?5.8:-5.8,life:155,kind:'bossShock'});}
+             else {[-.38,-.19,0,.19,.38].forEach(a=>projectiles.push({x:sx,y:sy,vx:(dx/len)*5-a*(dy/len),vy:(dy/len)*5+a*(dx/len),life:160,kind:'bossCurse'}));if(boss.phase==='enraged')for(let i=0;i<4;i++){const a=i*Math.PI/2;projectiles.push({x:sx,y:sy,vx:Math.cos(a)*2.8,vy:Math.sin(a)*2.8,life:140,kind:'bossFireball'});}}
+             const finalPlatforms=[[3150,275],[3450,195],[3750,275]],next=(boss.finalPlatformIndex+1)%finalPlatforms.length,target=finalPlatforms[next];boss.finalPlatformIndex=next;boss.finalStartX=boss.x;boss.finalStartY=boss.y;boss.finalTargetX=target[0];boss.finalTargetY=target[1];boss.finalFlightTimer=56;boss.finalCombo=(boss.finalCombo+1)%3;boss.attackTimer=0;boss.skill=null;$('message').textContent='🌑 深淵連擊完成！魔王飛往下一座黑暗平台！';
+           }else if(boss.phase==='normal'){const dx=(player.x+player.w/2)-(boss.x+boss.w/2),dy=(player.y+player.h/2)-(boss.y+boss.h/2),len=Math.hypot(dx,dy)||1;projectiles.push({x:boss.x+boss.w/2,y:boss.y+25,vx:dx/len*4.2,vy:dy/len*4.2,life:150,kind:'bossFireball'});
+           }else{[-.22,.22].forEach(angle=>projectiles.push({x:boss.x+boss.w/2,y:boss.y+25,vx:dir*4.0,vy:angle*4.0,gravity:.06,life:170,kind:'bossFireball'}));projectiles.push({x:boss.x+boss.w/2,y:430,vx:dir*5.2,life:170,kind:'bossShock'});}
+           boss.attackTimer=boss.level===10?(boss.phase==='enraged'?105:150):(boss.phase==='enraged'?90:120);boss.skill=null;
+         }
+       }else{boss.attackTimer--;if(boss.attackTimer<=0){boss.skill=boss.level===5?'流星群':boss.level===8?'法術連擊':boss.level===10?'深淵連擊':boss.phase==='enraged'?'雙火球＋地面衝擊波':'火球';boss.telegraph=boss.level===10?(boss.phase==='enraged'?42:55):45;$('message').textContent=boss.level===5?'⚠️ 流星群即將落下！準備閃避！':boss.profile.warning;}}
+       if(player.x>boss.x-65&&player.x<boss.x+boss.w&&player.inv<=0&&guardTimer<=0)takeMonsterDamage();
+     }
+   }
+ }
+ if(slashCooldown>0)slashCooldown--;if(arrowCooldown>0)arrowCooldown--;if(magicCooldown>0)magicCooldown--;if(slashAnim>0)slashAnim--;if(player.inv>0)player.inv--;
+  if(bigTimer>0){bigTimer--;if(bigTimer===0){player.w=30;player.h=40;}}
+  if(guardTimer>0){guardTimer--;if(guardTimer%60===0)$('message').textContent='⭐ 守護星保護中！';}
+  if(bigFruitCooldown>0)bigFruitCooldown--;if(guardCooldown>0)guardCooldown--;
+  updateUI();
+  
+ if(!isBossLevel(level)&&player.x>2560){won=true;$('message').textContent='成功通過本關！'}
+ if(isBossLevel(level)&&bossRoom&&boss&&!boss.alive&&player.x>3820){won=true;$('message').textContent=level===10?'恭喜完成全部 10 關！':'Boss 已擊敗！成功通過本關！'}
+ updateTutorialHint();
+ }
+ camera=Math.max(0,Math.min(worldW-W,player.x-W*.35));draw();
+ // 動畫迴圈必須持續執行；即使尚未開始、正在商店或已過關，也要等待下一幀，避免開始遊戲後完全不能移動。
+ requestAnimationFrame(tick);
+}
+ canvas.addEventListener('contextmenu',e=>e.preventDefault());canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){const r=canvas.getBoundingClientRect(),sx=(e.clientX-r.left)*W/r.width,sy=(e.clientY-r.top)*H/r.height,c=chests.find(c=>!c.opened&&Math.abs(c.x-camera+c.w/2-sx)<34&&Math.abs(c.y+c.h/2-sy)<38);if(c){e.preventDefault();nearbyChest=c;openNearbyChest()}}else if(e.pointerType==='mouse'&&e.button===0){if(weapon==='sword'||weapon==='none')swing();else shoot()}});
+ window.addEventListener('keydown',e=>{keys[e.code]=true;if(['ArrowLeft','ArrowRight','ArrowUp','Space'].includes(e.code))e.preventDefault();if(e.code==='KeyE')openNearbyChest();if(e.code==='KeyH')usePotion();if(e.code==='KeyB'&&hasBow)weapon='bow';if(e.code==='KeyN'&&hasSword)weapon='sword';if(e.code==='KeyM'&&hasWand)weapon='wand';updateUI()});window.addEventListener('keyup',e=>keys[e.code]=false);
+function bindHold(id,fn){$(id).addEventListener('pointerdown',e=>{e.preventDefault();fn()})}
+ bindHold('jump',()=>{if(player.on){player.vy=-12.5;player.on=false}});bindHold('attack',swing);bindHold('fire',shoot);bindHold('usePotion',usePotion);
+let stickId=null;const stick=$('stick'),knob=$('knob');function moveStick(e){let r=stick.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,l=Math.hypot(dx,dy),m=32;if(l>m){dx=dx/l*m;dy=dy/l*m}knob.style.transform=`translate(${dx}px,${dy}px)`;keys.ArrowLeft=dx< -8;keys.ArrowRight=dx>8}stick.addEventListener('pointerdown',e=>{stickId=e.pointerId;stick.setPointerCapture(e.pointerId);moveStick(e)});stick.addEventListener('pointermove',e=>{if(e.pointerId===stickId)moveStick(e)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>stick.addEventListener(ev,()=>{stickId=null;keys.ArrowLeft=keys.ArrowRight=false;knob.style.transform='translate(0,0)'}));
+$('desktopMode').onclick=()=>startGame('desktop');$('mobileMode').onclick=()=>startGame('mobile');
+$('startTutorial').onclick=()=>{$('tutorialScreen').style.display='none';startLevel(0)};
+ $('buySword').onclick=()=>{if(coins>=40){coins-=40;hasSword=true;weapon='sword';$('shopCoins').textContent=coins;$('shopMessage').textContent='已購買刀！';updateUI()}else $('shopMessage').textContent='金幣不足，還需要 '+(40-coins)+' 枚。'};
+ $('buyBow').onclick=()=>{if(coins>=60){coins-=60;hasBow=true;weapon='bow';$('shopCoins').textContent=coins;$('shopMessage').textContent='已購買弓！';updateUI()}else $('shopMessage').textContent='金幣不足，還需要 '+(60-coins)+' 枚。'};
+ $('buyWand').onclick=()=>{if(coins>=150){coins-=150;hasWand=true;weapon='wand';$('shopCoins').textContent=coins;$('shopMessage').textContent='已購買魔法棒！魔法球碰到平台或怪物會爆炸。';updateUI()}else $('shopMessage').textContent='金幣不足，還需要 '+(150-coins)+' 枚。'};
+ $('buyPotion').onclick=()=>{if(coins>=25){coins-=25;potions++;$('shopCoins').textContent=coins;$('shopMessage').textContent='已購買生命藥水！可按 H 使用。';updateUI()}else $('shopMessage').textContent='金幣不足，還需要 '+(25-coins)+' 枚。'};
+ $('buyAttack').onclick=()=>{const cost=attackUpgradeCost();if(!cost){$('shopMessage').textContent='攻擊已達最高等級。';return}if(coins>=cost){coins-=cost;attackLevel++;$('shopCoins').textContent=coins;$('attackCost').textContent=attackUpgradeCost()?`Lv.${attackLevel+1}：${attackUpgradeCost()} 金幣`:'已滿級';if(!attackUpgradeCost())$('buyAttack').disabled=true;$('shopMessage').textContent=`攻擊升級成功！目前為 Lv.${attackLevel}。`;updateUI()}else $('shopMessage').textContent='金幣不足，還需要 '+(cost-coins)+' 枚。'};
+ $('slotSword').onclick=()=>selectWeapon('sword');$('slotBow').onclick=()=>selectWeapon('bow');$('slotWand').onclick=()=>selectWeapon('wand');
+ $('closeShop').onclick=()=>{shopOpen=false;$('shop').style.display='none'};
+ $('restart').onclick=()=>{if(won&&level<10){startLevel(level+1)}else if(level===0){startLevel(0)}else{startLevel(level)}};
+updateUI();makeLevel(0);draw();tick();
+})();
+</script>
+</body>
+</html>
